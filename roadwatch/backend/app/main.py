@@ -135,5 +135,5 @@ else:
     def frontend() -> FileResponse:
         return FileResponse(frontend_dir / "index.html", headers={"Cache-Control": "no-cache"})
 
-    for path in ("/", "/studio", "/map", "/simulation", "/settings"):
+    for path in ("/", "/studio", "/map", "/simulation", "/voice-report", "/night-companion", "/settings"):
         app.add_api_route(path, frontend, methods=["GET", "HEAD"], include_in_schema=False)

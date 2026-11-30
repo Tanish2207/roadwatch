@@ -1,0 +1,932 @@
+% ============================================================================
+%  RoadWatch — Detailed Project Report (LaTeX)
+%  ----------------------------------------------------------------------------
+%  Paste this file into Overleaf. Then upload the referenced images to the
+%  project root (Overleaf left panel -> Upload) so \includegraphics resolves:
+%     dashboard.png  studio.png  map.png  simulation.png
+%     settings.png   road.jpg    (all found in roadwatch/docs/screenshots
+%                                 except road.jpg, which is the sample
+%                                 inference output under runs/detect/predict)
+%  Compile with pdfLaTeX (Overleaf default). No shell-escape required.
+% ============================================================================
+\documentclass[12pt,a4paper]{report}
+
+% ------------------------------- Packages ----------------------------------
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{listings}
+\usepackage[hidelinks,linktoc=all]{hyperref}
+
+% ------------------------------- Colours -----------------------------------
+\definecolor{rwink}{HTML}{111111}
+\definecolor{rwyellow}{HTML}{F5E642}
+\definecolor{rwcoral}{HTML}{FF6B5E}
+\definecolor{rwmint}{HTML}{80E0B4}
+\definecolor{rwblue}{HTML}{6CA9FF}
+\definecolor{rwgray}{HTML}{F5F1E8}
+
+% ------------------------------- Page style --------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{RoadWatch --- Project Report}}
+\fancyhead[R]{\small\textsc{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{rwink}}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{rwink}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{rwink}}{\thesubsection}{1em}{}
+
+\captionsetup{font=small,labelfont={bf,color=rwink}}
+
+% --------------------------- Code listing style ----------------------------
+\lstdefinestyle{rwcode}{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{rwblue}\bfseries,
+  stringstyle=\color{rwmint!70!black},
+  commentstyle=\color{rwcoral},
+  backgroundcolor=\color{rwgray},
+  frame=single,
+  rulecolor=\color{rwink},
+  framesep=6pt,
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  morekeywords={self,None,True,False}
+}
+\lstset{style=rwcode}
+
+% --------------------------- Highlighted box -------------------------------
+\newcommand{\rwbox}[2]{%
+  \par\noindent\begingroup
+  \setlength{\fboxsep}{8pt}%
+  \fcolorbox{rwink}{#1}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}#2\end{minipage}}%
+  \endgroup\par
+}
+
+% ============================================================================
+\begin{document}
+
+% =============================== TITLE PAGE ================================
+\begin{titlepage}
+\begin{center}
+\vspace*{1.5cm}
+
+{\Huge\bfseries\color{rwink} RoadWatch}\\[0.4cm]
+{\LARGE\color{rwink} Local-First AI Road-Hazard Detection and Mapping Platform}\\[1.2cm]
+
+\rule{\textwidth}{1.5pt}\\[0.6cm]
+
+{\large\bfseries Detailed Project Report}\\[0.3cm]
+{\large Technical / Engineering Report}\\[1.6cm]
+
+\begin{tabular}{@{} l l @{}}
+  \textbf{Project title}   & : RoadWatch \\[2pt]
+  \textbf{Document type}   & : Detailed Technical Report \\[2pt]
+  \textbf{Prepared by}     & : \textit{[Author / Team name placeholder]} \\[2pt]
+  \textbf{Institution}     & : \textit{[Institution / Organisation placeholder]} \\[2pt]
+  \textbf{Guide / Mentor}  & : \textit{[Guide name placeholder]} \\[2pt]
+  \textbf{Date of submission} & : \textit{[DD Month YYYY placeholder]} \\
+\end{tabular}
+
+\vfill
+
+{\small\itshape
+This report documents the design, implementation, evaluation and limitations of
+the RoadWatch prototype. All figures are placeholders intended to be replaced
+with live screenshots of the running application.}
+
+\vfill
+
+{\small\color{rwink}\textsc{Confidential --- for academic / internal review}}
+\end{center}
+\end{titlepage}
+
+% ================================= ABSTRACT =================================
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+RoadWatch is a local-first platform that converts ordinary dashcam footage into a
+live, browsable map of road hazards. Uploaded video is sampled into frames, run
+through a locally loaded YOLOv8 object-detection model to locate potholes, tied
+to GPS coordinates from an optional sidecar CSV, and then consolidated into
+deduplicated, geolocated hazard records. The resulting records are explored
+through a React-based web interface comprising a dashboard, a detection studio,
+a filterable hazard map and a route-simulation module that issues proximity
+alerts.
+
+The system is deliberately privacy-preserving: video, frames, GPS traces and all
+inference run entirely on the host machine. The only external traffic is map
+tile imagery (Esri satellite or OpenStreetMap) when a map view is open. A
+FastAPI backend exposes a documented REST API over a SQLite store, while a
+React~+~Vite~+~TypeScript frontend provides a neo-brutalist user interface.
+
+This report presents the motivation and objectives of the work, the end-to-end
+processing pipeline, the software architecture and data model, the detection
+model and a self-performed fine-tuning experiment, the user interface, testing
+strategy, and an honest assessment of limitations and future scope. The current
+release is a functional prototype suitable for demonstration, not a production
+or safety-critical driving aid.
+
+\vspace{0.6cm}
+\noindent\textbf{Keywords:} pothole detection, YOLOv8, computer vision, GIS
+mapping, FastAPI, React, local-first inference, dashcam analytics.
+
+% ================================= TOC ======================================
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+% ============================== 1. INTRODUCTION =============================
+\chapter{Introduction}
+
+\section{Background and Motivation}
+Road pavements deteriorate continuously under traffic load, weather and poor
+drainage. A small pothole that is left untreated grows into a crater, and the
+cost of reactive emergency patching is far higher than scheduled preventive
+repair. Drivers ultimately absorb this cost through damaged tyres, rims and
+suspension components, while two-wheeler riders face a genuine safety risk,
+particularly at night or during rain when an unseen pothole may be
+catastrophic.
+
+Traditional condition survey is periodic, subjective and hazardous. Inspection
+crews can cover only a fraction of a road network in a given cycle, so most
+damage is discovered only after a complaint or an incident has already
+occurred. Meanwhile, dashcams and phone cameras already record every trip,
+representing an untapped, continuously available sensor network --- one that
+merely needs to be converted into structured, geolocated data.
+
+\section{Problem Statement}
+The central problem addressed by RoadWatch is:
+
+\begin{quote}
+\itshape
+How can ordinary, already-available video footage be transformed into
+continuous, objective and geolocated road-condition data --- without special
+survey vehicles, cloud uploads, or waiting for the next inspection cycle?
+\end{quote}
+
+Converting raw video into this structured form requires solving several coupled
+sub-problems: reliable object detection on sampled frames, accurate association
+of each detection with a geographic position, consolidation of repeated
+sightings of the same physical defect into a single record, and an interface
+that makes the result explorable and actionable.
+
+\section{Objectives}
+The objectives of the project are to:
+\begin{enumerate}[leftmargin=*]
+  \item Build an end-to-end pipeline that ingests video (plus optional GPS) and
+        emits geolocated hazard records.
+  \item Perform pothole detection locally using a YOLOv8 model, with weights
+        that can be swapped through configuration.
+  \item Associate detections with GPS using timestamp matching, and merge
+        repeat sightings into deduplicated hazards with severity tiers.
+  \item Present the results through a multi-page web application: dashboard,
+        detection studio, hazard map and route simulation.
+  \item Keep the entire processing loop local-first and privacy-preserving.
+  \item Document the system honestly, including its known limitations and a
+        self-performed model fine-tuning experiment.
+\end{enumerate}
+
+\section{Scope}
+RoadWatch is a \textbf{prototype}. It covers offline video processing, GPS
+association, hazard aggregation, mapping and simulated route alerts. It does
+\emph{not} include live dashcam ingestion, cloud synchronisation, user accounts,
+a mobile application, or any certified driving-assistance function. Alerts are
+experimental and must never be the sole basis for driving decisions.
+
+% ============================ 2. SYSTEM OVERVIEW ===========================
+\chapter{System Overview}
+
+\section{The Pipeline at a Glance}
+RoadWatch can be summarised as one pipeline feeding four user experiences:
+
+\begin{quote}
+\itshape
+Upload a video $\to$ frames are sampled $\to$ YOLO detects potholes $\to$
+detections are tied to GPS $\to$ repeats collapse into single hazard records
+$\to$ everything becomes browsable on a map.
+\end{quote}
+
+Figure~\ref{fig:pipeline} shows the six logical stages of this pipeline.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      font=\footnotesize,
+      stage/.style={rectangle, draw=rwink, line width=1pt, fill=rwyellow,
+                    rounded corners=2pt, minimum width=1.95cm,
+                    minimum height=1.1cm, align=center, inner sep=3pt},
+      arr/.style={-{Stealth[length=2.4mm]}, line width=1.1pt, draw=rwink}
+    ]
+    \node[stage] (s1) {1. Upload\\ video+GPS};
+    \node[stage, fill=rwmint, right=0.33cm of s1] (s2) {2. Sample\\ frames};
+    \node[stage, fill=rwblue, right=0.33cm of s2] (s3) {3. Detect\\ YOLOv8s};
+    \node[stage, fill=rwcoral, right=0.33cm of s3] (s4) {4. Locate\\ GPS};
+    \node[stage, right=0.33cm of s4] (s5) {5. Aggregate\\ dedup};
+    \node[stage, fill=rwmint, right=0.33cm of s5] (s6) {6. Explore\\ map+alerts};
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- (s4);
+    \draw[arr] (s4) -- (s5);
+    \draw[arr] (s5) -- (s6);
+  \end{tikzpicture}
+  \caption{End-to-end RoadWatch processing pipeline (six stages).}
+  \label{fig:pipeline}
+\end{figure}
+
+\section{Four User Experiences}
+The platform exposes four primary screens, all backed by the same processed
+data:
+
+\begin{description}[style=nextline,leftmargin=1.2cm]
+  \item[Dashboard] Shows the job queue, backend and model health, and hazard
+        totals at a glance.
+  \item[Detection Studio] Allows a video to be uploaded, watched frame-by-frame
+        as inference runs, and every result inspected.
+  \item[Hazard Map] Provides filters, marker clustering, severity tiers and a
+        per-hazard detail drawer.
+  \item[Route Simulation] Drives a demo route and raises proximity alerts for
+        hazards ahead of the simulated vehicle.
+\end{description}
+
+\section{Technology Stack}
+Table~\ref{tab:stack} summarises the technologies used across the four layers
+of the system.
+
+\begin{table}[htbp]
+  \centering
+  \caption{RoadWatch technology stack.}
+  \label{tab:stack}
+  \begin{tabularx}{\textwidth}{@{} l X @{}}
+    \toprule
+    \textbf{Layer} & \textbf{Technologies} \\
+    \midrule
+    Frontend  & React 19, Vite 6, TypeScript 5.7, Tailwind CSS v4, React Router 7,
+                Leaflet + leaflet.markercluster (Esri $\leftrightarrow$ OSM, no API key),
+                Lucide icons, Vitest. \\
+    Backend   & FastAPI (Uvicorn), SQLAlchemy 2, Pydantic 2, SQLite.
+                REST surface: \texttt{/api/health}, \texttt{/jobs},
+                \texttt{/hazards}, \texttt{/simulation}, \texttt{/settings}. \\
+    Machine learning & PyTorch $\ge$ 2.2, Ultralytics YOLOv8s, OpenCV frame
+                sampling, FFmpeg video export. CPU inference, fully offline. \\
+    Local ops & \texttt{.env} configuration, dataset preparation and fine-tune
+                scripts, timestamped database reset, documentation under
+                \texttt{roadwatch/docs}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Runtime and Ports}
+The backend runs on \texttt{127.0.0.1:8000} (interactive API docs at
+\texttt{/docs}); the frontend dev server runs on \texttt{localhost:5173} and
+proxies \texttt{/api} to the backend. Prerequisites are Python 3.11+ (tested on
+3.12) and Node.js 18+ (tested on 24); FFmpeg is optional but recommended for
+annotated-video export.
+
+% =============================== 3. METHODOLOGY ============================
+\chapter{Methodology: The Processing Pipeline}
+
+This chapter describes each stage of the pipeline in detail, following the
+order in which the background worker executes them.
+
+\section{Ingestion and Validation}
+A job is created when a user uploads a video, optionally accompanied by a GPS
+sidecar CSV. Uploads are validated server-side: a configurable size cap
+(default 512\,MB) and an allow-list of video extensions
+(\texttt{.mp4,.avi,.mov,.mkv,.webm}) and GPS extensions (\texttt{.csv,.gpx}).
+The job is enqueued for background processing; the API never blocks on
+inference.
+
+\section{Frame Sampling}
+Frames are extracted at a configurable sample rate (default 1.0\,fps) using
+OpenCV. Sampling keeps CPU inference tractable on long clips while retaining
+sufficient temporal coverage to observe defects. Each sampled frame carries an
+index and a timestamp (in seconds) relative to the start of the video.
+
+\section{Detection with YOLOv8s}
+Every sampled frame is passed to a locally loaded YOLOv8s model, producing a
+bounding box (\texttt{bbox\_xyxy}), a confidence score and a class label for
+each sighting. The model is single-class (\texttt{pothole}). The confidence
+threshold and inference image size are configurable per run and default to
+0.4 and 640\,px respectively.
+
+\section{GPS Association}
+When a GPS sidecar is present, each sampled frame's timestamp is mapped to an
+absolute UTC time by anchoring video $t=0$ to the first GPS fix. The frame time
+is then matched to the nearest GPS point within a tolerance of $\pm 5$\,s,
+interpolating between adjacent fixes where appropriate. Each detection
+therefore inherits the vehicle's latitude, longitude, heading, speed, the match
+method and the timing error. Without GPS, detections are still recorded but are
+excluded from mapping.
+
+\section{Aggregation and Deduplication}
+Repeat sightings of the same physical pothole must collapse into one record.
+The aggregation service groups GPS-tagged observations into \emph{hazards}:
+
+\begin{itemize}[leftmargin=*]
+  \item An observation is matched to an existing hazard within a Haversine
+        radius (default 15\,m); otherwise a new hazard is created.
+  \item Each observation is linked exactly once, so re-running a publish is
+        idempotent and never double-counts a report.
+  \item The hazard centroid is recomputed as the mean of its linked
+        observations, and confidence aggregates (average and maximum) are
+        maintained incrementally.
+  \item The bounding-box areas of the linked observations are summarised. When
+        the source frame size is known, areas are also expressed as a fraction
+        of the frame, which keeps hazards from different video resolutions
+        comparable.
+\end{itemize}
+
+\section{Status Derivation}
+A hazard's status is derived from its corroboration count using documented
+heuristics (Table~\ref{tab:status}). ``Resolved'' is manual-only and is never
+overwritten by the automatic rule.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Automatic hazard status derivation.}
+  \label{tab:status}
+  \begin{tabular}{@{} l c l @{}}
+    \toprule
+    \textbf{Condition (report count)} & \textbf{Status} & \textbf{Meaning} \\
+    \midrule
+    1 report           & new       & single sighting \\
+    $\ge 2$ reports    & observed  & corroborated once \\
+    $\ge 3$ reports    & confirmed & strongly corroborated \\
+    manual action      & resolved  & closed by an operator \\
+    $>30$ days         & stale     & not seen recently (flagged) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Severity Tiers from Bounding-Box Area}
+Because no metric depth or real-world dimension is available, severity is
+approximated from the bounding box's area as a fraction of the source frame.
+The frontend maps this fraction to a marker size tier
+(Table~\ref{tab:severity}); the backend stores the fraction as
+\texttt{bbox\_area\_frac} so records remain comparable across resolutions.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Severity tiers derived from bounding-box area fraction.}
+  \label{tab:severity}
+  \begin{tabular}{@{} l c c @{}}
+    \toprule
+    \textbf{Area fraction} & \textbf{Tier} & \textbf{Marker size} \\
+    \midrule
+    $< 3\%$        & small   & 16\,px \\
+    $3\%$--$12\%$  & medium  & 22\,px \\
+    $\ge 12\%$     & severe  & 30\,px \\
+    unknown        & medium  & 22\,px (fallback) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Background Worker and Progress}
+Processing runs in an in-process background thread so the API stays
+responsive. One job is processed at a time in the current MVP. Progress is
+monotonic and persisted to the database after each stage: extraction and
+inference span 0--80\%, aggregation 80--95\%, and annotation/encoding
+95--100\%. A frame manifest is rewritten roughly once per second of video so
+the frontend can stream annotations live while the job is still running.
+
+\section{Illustrative Snippets}
+The GPS sidecar format expected by the ingestion stage is shown below; it is
+the only additional input required to make detections mappable.
+
+\begin{lstlisting}[caption={GPS sidecar CSV format (roadwatch/README.md).}]
+timestamp,latitude,longitude,speed_mps,heading_deg
+2026-01-01T10:00:00Z,19.07610,72.87700,8.2,90
+2026-01-01T10:00:01Z,19.07616,72.87708,8.4,90
+\end{lstlisting}
+
+The deduplication decision at the heart of aggregation is a Haversine radius
+test (simplified from \texttt{aggregation\_service.py}):
+
+\begin{lstlisting}[caption={Hazard matching logic (simplified).}]
+def find_nearby_hazard(db, lat, lon, radius_m):
+    best, best_d = None, radius_m
+    for h in db.scalars(select(Hazard).where(Hazard.status != "resolved")):
+        d = haversine_m(lat, lon, h.latitude, h.longitude)
+        if d <= best_d:
+            best, best_d = h, d
+    return best          # merge into `best`, else create a new hazard
+\end{lstlisting}
+
+% ========================= 4. ARCHITECTURE AND DESIGN ======================
+\chapter{System Architecture and Design}
+
+\section{Backend Architecture}
+The backend is a FastAPI application organised into layered modules:
+
+\begin{description}[style=nextline,leftmargin=1.4cm]
+  \item[\texttt{app/main.py}] Application entry point; initialises the database,
+        reports model readiness on startup, installs CORS middleware and mounts
+        the five route modules under \texttt{/api}.
+  \item[\texttt{app/api/}] One module per resource: \texttt{routes\_health},
+        \texttt{routes\_jobs}, \texttt{routes\_hazards},
+        \texttt{routes\_simulation}, \texttt{routes\_settings}.
+  \item[\texttt{app/services/}] Business logic: \texttt{video\_service},
+        \texttt{frame\_store}, \texttt{gps\_service},
+        \texttt{aggregation\_service}, \texttt{simulation\_service}.
+  \item[\texttt{app/ml/}] Model registry (weight discovery and status) and the
+        predictor (frame inference).
+  \item[\texttt{app/workers/}] The background processing worker.
+  \item[\texttt{app/db/}] SQLAlchemy models and session management.
+  \item[\texttt{app/core/}] Configuration (\texttt{pydantic-settings} loaded
+        from \texttt{.env}) and logging.
+  \item[\texttt{app/schemas/}] Pydantic request/response schemas.
+\end{description}
+
+\section{Data Model}
+The persistence layer is SQLite accessed through SQLAlchemy. Four tables carry
+the system's state (Table~\ref{tab:schema}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Core database tables and their key fields.}
+  \label{tab:schema}
+  \begin{tabularx}{\textwidth}{@{} l X @{}}
+    \toprule
+    \textbf{Table} & \textbf{Key fields} \\
+    \midrule
+    \texttt{processing\_jobs}
+      & \texttt{id}, \texttt{original\_filename}, \texttt{video\_path},
+        \texttt{gps\_file\_path}, \texttt{status},
+        \texttt{progress\_percent}, \texttt{processing\_config} (JSON),
+        \texttt{frames\_processed}, \texttt{detections\_count},
+        \texttt{is\_published}, timestamps. \\
+    \texttt{detection\_observations}
+      & \texttt{id}, \texttt{job\_id} (FK),
+        \texttt{frame\_timestamp\_seconds}, \texttt{class\_name},
+        \texttt{confidence}, \texttt{bbox\_xyxy} (JSON),
+        \texttt{gps\_lat}, \texttt{gps\_lon},
+        \texttt{gps\_match\_method}, \texttt{gps\_match\_delta\_seconds},
+        \texttt{vehicle\_heading}, \texttt{vehicle\_speed},
+        \texttt{candidate\_hazard\_id} (FK). \\
+    \texttt{hazards}
+      & \texttt{id}, \texttt{latitude}, \texttt{longitude},
+        \texttt{status}, \texttt{report\_count},
+        \texttt{confidence\_avg}, \texttt{confidence\_max},
+        \texttt{first\_seen\_at}, \texttt{last\_seen\_at},
+        \texttt{pixel\_area\_summary} (JSON),
+        \texttt{location\_uncertainty\_m},
+        \texttt{resolved\_at}, \texttt{resolved\_note}. \\
+    \texttt{hazard\_status\_history}
+      & \texttt{id}, \texttt{hazard\_id} (FK),
+        \texttt{previous\_status}, \texttt{new\_status},
+        \texttt{note}, \texttt{created\_at} --- an audit trail of every
+        status change. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Observations link to jobs (many-to-one) and, when GPS-tagged, to a hazard. A
+hazard aggregates many observations and owns a status-history trail. Location
+uncertainty is estimated as $10 + 3 \times \Delta t$ metres, reflecting a
+rough vehicle-speed assumption on the timestamp error plus a GPS floor.
+
+\section{REST API}
+Table~\ref{tab:api} lists the public API surface exposed under \texttt{/api}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{REST API endpoints.}
+  \label{tab:api}
+  \begin{tabularx}{\textwidth}{@{} l X @{}}
+    \toprule
+    \textbf{Method \& route} & \textbf{Purpose} \\
+    \midrule
+    \texttt{GET /api/health} & Backend, database and model readiness. \\
+    \texttt{GET /api/settings} & Model status, inference defaults, limits,
+        privacy statement. \\
+    \texttt{GET /api/jobs}, \texttt{GET /api/jobs/\{id\}} & Job list / detail. \\
+    \texttt{GET /api/hazards} & Hazard query with filters (status, min
+        confidence, min reports, time range, bounding box). \\
+    \texttt{GET /api/hazards/\{id\}} & Hazard detail (observations, status
+        history). \\
+    \texttt{PATCH /api/hazards/\{id\}} & Update hazard status (resolve/reopen,
+        optional note), audited into history. \\
+    \texttt{GET /api/simulation/routes} (\texttt{/\{id\}}) & Demo routes
+        (metadata / full points). \\
+    \texttt{POST /api/simulation/start}, \texttt{/stop} & Simulation session
+        control (per-run alert deduplication). \\
+    \texttt{POST /api/simulation/alerts} & Hazards eligible for an alert at the
+        current vehicle pose. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Frontend Architecture}
+The frontend is a React single-page application built with Vite and written in
+TypeScript. It uses React Router for five pages, Tailwind CSS v4 design tokens
+for a neo-brutalist visual language, and Leaflet (with marker clustering) for
+mapping. Base layers switch between Esri World Imagery satellite (default) and
+OpenStreetMap street view without an API key. Unit tests are written with
+Vitest. Key utility modules include \texttt{geo.ts} (geodesy) and
+\texttt{hazardSize.ts} (severity-to-marker mapping).
+
+\section{Configuration}
+All tunable parameters are read from a \texttt{.env} file with the
+\texttt{ROADWATCH\_} prefix. Table~\ref{tab:config} lists the defaults.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Default configuration values.}
+  \label{tab:config}
+  \begin{tabular}{@{} l l l @{}}
+    \toprule
+    \textbf{Setting} & \textbf{Default} & \textbf{Purpose} \\
+    \midrule
+    \texttt{ROADWATCH\_MODEL\_PATH} & (empty) & Explicit weights; empty
+        $\Rightarrow$ auto-discover \texttt{models/*.pt}. \\
+    \texttt{ROADWATCH\_MAX\_UPLOAD\_MB} & 512 & Upload size cap. \\
+    default sample rate & 1.0\,fps & Frame sampling rate. \\
+    default confidence & 0.40 & Inference threshold. \\
+    default image size & 640 & Inference resolution. \\
+    GPS tolerance & 5.0\,s & Nearest-timestamp match window. \\
+    aggregation radius & 15\,m & Hazard deduplication radius. \\
+    corridor half-angle & $60^\circ$ & Forward alert corridor. \\
+    max concurrent jobs & 1 & Worker concurrency (MVP). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ============================ 5. DETECTION MODEL ===========================
+\chapter{Detection Model and Fine-Tuning}
+
+\section{Model Selection and Loading}
+RoadWatch uses \textbf{YOLOv8s} with a single class, \texttt{pothole}. The
+default weights come from the Hugging Face checkpoint
+\texttt{Samdutse/pothole-yolov8} (\texttt{best.pt}); they are never committed to
+git and are provided either through \texttt{ROADWATCH\_MODEL\_PATH} or by
+dropping \texttt{best.pt} into \texttt{roadwatch/models/}. The model registry
+auto-discovers weights in a defined order (explicit setting $\to$ models
+directory $\to$ bundled \texttt{ml/weights}), accepting the candidate names
+\texttt{best.pt}, \texttt{pothole.pt} and \texttt{yolo.pt}. Once weights are
+present, runtime inference is fully offline.
+
+\begin{figure}[htbp]
+  \centering
+  % TODO: Upload `road.jpg` (sample YOLO prediction output) to Overleaf
+  \includegraphics[width=0.7\textwidth]{road.jpg}
+  \caption{Sample YOLOv8s inference on a road image (confidence $\approx$
+  0.84), produced by the model under \texttt{runs/detect/predict}.}
+  \label{fig:inference}
+\end{figure}
+
+\section{Fine-Tuning Experiment}
+To demonstrate the training pipeline end-to-end, a small fine-tuning run was
+performed independently:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Data:} Kaggle dataset \texttt{andrewmvd/pothole-detection}
+        (665 images with Pascal VOC bounding boxes), fetched with KaggleHub.
+  \item \textbf{Sample:} 120 images drawn with seed \texttt{20261119}, split
+        90 train / 15 validation / 15 test (341 labelled boxes).
+  \item \textbf{Start:} the YOLOv8s checkpoint \texttt{models/best.pt}.
+  \item \textbf{Training:} Ultralytics, 416\,px, batch 4, CPU; early stopping
+        halted at epoch 4, with best validation weights from epoch 1.
+  \item \textbf{Output:} \texttt{models/roadwatch-pothole-finetuned.pt}
+        (22.5\,MB); artefacts under \texttt{runs/finetune/andrewmvd-120/}.
+\end{itemize}
+
+\section{Evaluation}
+Table~\ref{tab:finetune} compares the two checkpoints on the held-out test
+subset.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Test-subset comparison of the original and fine-tuned weights.}
+  \label{tab:finetune}
+  \begin{tabular}{@{} l c c c c @{}}
+    \toprule
+    \textbf{Weights} & \textbf{Precision} & \textbf{Recall} &
+    \textbf{mAP50} & \textbf{mAP50-95} \\
+    \midrule
+    Original    & 1.000 & 0.865 & 0.9522 & 0.6557 \\
+    Fine-tuned  & 0.833 & 0.926 & 0.9495 & 0.6503 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\rwbox{rwcoral}{\textbf{Honest note.} This small run demonstrates the
+\emph{training pipeline}, not a performance improvement. The fine-tuned
+checkpoint found more labelled potholes but also produced more false
+detections, and its aggregate test metrics were slightly lower --- so the
+original \texttt{best.pt} remains the default. The checkpoint card indicates it
+was already fine-tuned on a Roboflow Universe pothole dataset, so the Kaggle
+images may overlap with its training data. A fair comparison requires fresh,
+labelled dashcam footage from the roads and camera that RoadWatch will actually
+use.}
+
+% ============================== 6. USER INTERFACE ==========================
+\chapter{User Interface}
+
+The frontend presents a neo-brutalist interface across five pages. The
+following subsections describe the main screens; each figure is a placeholder
+for a live screenshot.
+
+\section{Dashboard}
+The dashboard is the landing view: it summarises the job queue, backend and
+model health, and hazard totals so an operator can tell at a glance whether the
+system is ready and what has been processed.
+
+\begin{figure}[htbp]
+  \centering
+  % TODO: Upload `dashboard.png` (roadwatch/docs/screenshots/dashboard.png)
+  \includegraphics[width=0.85\textwidth]{dashboard.png}
+  \caption{RoadWatch dashboard --- job queue, backend/model health and hazard
+  totals.}
+  \label{fig:dashboard}
+\end{figure}
+
+\section{Detection Studio}
+The detection studio handles the upload $\to$ run $\to$ inspect workflow. A
+video (with optional GPS) is submitted as a job; as inference proceeds the
+sampled, annotated frames stream into a split viewer so the user can watch
+detections appear in near real time and inspect each result.
+
+\begin{figure}[htbp]
+  \centering
+  % TODO: Upload `studio.png` (roadwatch/docs/screenshots/studio.png)
+  \includegraphics[width=0.85\textwidth]{studio.png}
+  \caption{Detection studio --- upload, live frame-by-frame inference and
+  result inspection.}
+  \label{fig:studio}
+\end{figure}
+
+\section{Hazard Map}
+The hazard map renders hazards as clustered markers with three size tiers.
+Filters (status, minimum confidence, minimum reports, time range) are evaluated
+by the backend query. Clicking a marker opens a detail drawer with observation
+summaries (capped at 50 embedded, with the full count shown), status history
+(latest 20), approximate location uncertainty, and resolve/reopen controls with
+an optional note.
+
+\begin{figure}[htbp]
+  \centering
+  % TODO: Upload `map.png` (roadwatch/docs/screenshots/map.png)
+  \includegraphics[width=0.85\textwidth]{map.png}
+  \caption{Hazard map --- filters, marker clustering, severity tiers and the
+  per-hazard detail drawer.}
+  \label{fig:map}
+\end{figure}
+
+\section{Route Simulation}
+The route-simulation page interpolates a vehicle's position along a demo route
+(play/pause/reset, configurable speed and warning radius) and is clearly
+labelled \emph{simulated}. On each tick it asks the backend which hazards just
+became eligible for an alert: within the warning radius, inside an approximate
+forward corridor (heading-angle threshold, default $\pm 60^\circ$), not resolved,
+and not already alerted in this session. The alert feed shows distance, report
+count, status and bearing, and labels the corridor filter as approximate. Demo
+routes (\texttt{potholed-road}, \texttt{east-run}, \texttt{return-pass}) are
+loaded from JSON and appear in the picker without a backend restart.
+
+\begin{figure}[htbp]
+  \centering
+  % TODO: Upload `simulation.png` (roadwatch/docs/screenshots/simulation.png)
+  \includegraphics[width=0.85\textwidth]{simulation.png}
+  \caption{Route simulation --- warning radius and forward-corridor proximity
+  alerts.}
+  \label{fig:simulation}
+\end{figure}
+
+\section{Settings, Limits and Privacy}
+The settings page exposes model status (which \texttt{.pt} is loaded,
+readiness, inference device), inference defaults (sampling rate, confidence
+threshold, image size, overridable per run), job guards (upload cap, default
+512\,MB), a privacy statement of what stays local versus what leaves the
+machine, and maintenance actions (a database reset with timestamped backup).
+
+\begin{figure}[htbp]
+  \centering
+  % TODO: Upload `settings.png` (roadwatch/docs/screenshots/settings.png)
+  \includegraphics[width=0.85\textwidth]{settings.png}
+  \caption{Settings --- model status, inference defaults, limits, privacy and
+  maintenance controls.}
+  \label{fig:settings}
+\end{figure}
+
+% ============================ 7. RESULTS / DEMO ===========================
+\chapter{Results and Demonstration}
+
+\section{Annotated Video Output}
+The pipeline was exercised on the sample clip \texttt{lodhaTour.mp4}, producing
+the annotated output \texttt{annotated.mp4} in which YOLO bounding boxes are
+drawn per frame. Table~\ref{tab:demo} summarises the run.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary of the annotated demo video.}
+  \label{tab:demo}
+  \begin{tabular}{@{} l l @{}}
+    \toprule
+    \textbf{Metric} & \textbf{Value} \\
+    \midrule
+    Source clip        & \texttt{lodhaTour.mp4} \\
+    Duration           & 107\,s \\
+    Resolution / rate  & $1364 \times 674$ at 30\,fps \\
+    Frames sampled     & 108 \\
+    Detections         & 28 \\
+    Output             & \texttt{annotated.mp4} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The same pipeline that produces this video also feeds the hazard map: detections
+are GPS-associated, aggregated and published as hazard records.
+
+\section{Testing and Quality Assurance}
+Quality is guarded by automated tests on both tiers of the stack:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Backend:} 53 pytest tests covering unit behaviour, API smoke
+        tests, hazard filters and simulation alerts.
+  \item \textbf{Frontend:} Vitest suites for the geodesy and marker-size
+        utilities, map filters and the detail drawer, and playback with the
+        alert feed. A production build runs type-checking (\texttt{tsc -b}).
+\end{itemize}
+
+The database can be reset safely: \texttt{scripts/clear\_database.py} empties
+every job, hazard, observation and status-history row while keeping the schema,
+writing a timestamped backup first. Nothing re-seeds on startup.
+
+% ===================== 8. PRIVACY, LIMITATIONS, ETHICS =====================
+\chapter{Privacy, Limitations and Ethical Considerations}
+
+\section{Local-First Privacy}
+Video, frames, GPS traces and all inference stay on the host machine; there are
+no third-party AI services. The only external traffic is map-tile imagery (Esri
+satellite or OpenStreetMap street view) when a map view is open --- and loading
+a map reveals the viewport to the tile provider.
+
+\section{Known Limitations}
+The prototype is explicit about what it does not yet do:
+
+\begin{description}[style=nextline,leftmargin=1.6cm]
+  \item[Approximate GPS] Association uses nearest-timestamp matching within
+        $\pm 5$\,s with interpolation. Reported coordinates are the
+        \emph{vehicle's} position, not the pothole's.
+  \item[No metric size] Measurements are pixel-based only; bounding-box area
+        fraction drives severity tiers. There is no depth or real-world
+        dimension without camera calibration.
+  \item[Detection errors] False positives and false negatives are possible.
+        Confidence is always displayed and filters are always available.
+  \item[MVP scope] No dashcam hardware integration, cloud sync, accounts or
+        mobile app. Alerts are experimental.
+\end{description}
+
+\rwbox{rwcoral}{\textbf{Safety notice.} All data is local. Map tiles reveal
+your viewport to the tile provider. RoadWatch alerts must never be the sole
+basis for driving decisions.}
+
+\section{Ethical and Licensing Considerations}
+Model weights are not redistributed with the repository; the checkpoint's
+licence terms apply to derived deployments and must be reviewed before
+redistribution. Dataset and model terms should likewise be checked before
+reusing images or weights.
+
+% ============================== 9. FUTURE SCOPE ===========================
+\chapter{Future Scope}
+
+The following extensions are natural next steps beyond the current prototype:
+
+\begin{description}[style=nextline,leftmargin=1.6cm]
+  \item[Live sources] Dashcam or telemetry ingestion with real GPS instead of a
+        sidecar CSV.
+  \item[Richer classes] Cracks, ruts, debris, open manholes and waterlogging,
+        not just potholes.
+  \item[Real geometry] Camera calibration or monocular depth for metric size
+        and depth estimates.
+  \item[Smarter fusion] Map-matched positions, odometry smoothing and
+        road-segment-level aggregation.
+  \item[Sharing] A municipal dashboard, work-order export and opt-in
+        crowd-sourced reports.
+  \item[Edge \& mobile] On-device inference and in-vehicle alerts --- from the
+        lab to the road.
+\end{description}
+
+% ================================ 10. CONCLUSION ==========================
+\chapter{Conclusion}
+
+RoadWatch demonstrates that ordinary dashcam footage can be turned into a live,
+geolocated pothole map entirely on a single machine. The system joins a
+locally loaded YOLOv8s detector, timestamp-based GPS association, radius-based
+deduplication and a React mapping interface into one coherent pipeline, with a
+FastAPI backend and SQLite store providing a documented REST surface and a
+clear audit trail of hazard status changes.
+
+A self-performed fine-tuning experiment further shows that the training
+pipeline works end to end, while honestly recording that the small fine-tuned
+checkpoint did not outperform the original weights on its test subset ---
+reinforcing that reliable benchmarking requires fresh, representative footage.
+The platform is a functional, privacy-preserving prototype: its outputs are
+informative for exploration and demonstration, but its GPS association is
+approximate, its severity tiers are pixel-based, and its alerts are not a
+driving aid. Addressing the limitations enumerated in this report --- live
+sources, richer defect classes, metric geometry and smarter fusion --- would
+move RoadWatch from a compelling prototype toward a practical road-condition
+monitoring tool.
+
+% ================================ REFERENCES ==============================
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\begin{enumerate}[leftmargin=*]
+  \item RoadWatch Project. \emph{RoadWatch README and documentation}.
+        \texttt{roadwatch/README.md}, \texttt{roadwatch/docs/}.
+  \item Ultralytics. \emph{YOLOv8 Documentation}. \url{https://docs.ultralytics.com}.
+  \item Jocher, G., Chaurasia, A., \& Qiu, J. \emph{Ultralytics YOLO}.
+        \url{https://github.com/ultralytics/ultralytics}.
+  \item \texttt{Samdutse/pothole-yolov8}. Hugging Face model card.
+        \url{https://huggingface.co/Samdutse/pothole-yolov8}.
+  \item \texttt{andrewmvd/pothole-detection}. Kaggle dataset.
+        \url{https://www.kaggle.com/datasets/andrewmvd/pothole-detection}.
+  \item FastAPI documentation. \url{https://fastapi.tiangolo.com}.
+  \item React documentation. \url{https://react.dev}.
+  \item Leaflet. \url{https://leafletjs.com}.
+  \item OpenCV documentation. \url{https://docs.opencv.org}.
+  \item RoadWatch. \emph{Fine-tuning run: Kaggle pothole sample}.
+        \texttt{roadwatch/docs/finetuning-run.md}.
+\end{enumerate}
+
+% ================================= APPENDIX ================================
+\appendix
+\chapter{Reproduction and Operations}
+
+\section{Setup}
+\begin{lstlisting}[language=sh, caption={Backend and frontend setup.}]
+# Backend (reuses project venv; torch/ultralytics/opencv included)
+cd roadwatch\backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1        # Windows
+pip install -r requirements.txt
+
+# Frontend
+cd ..\frontend
+npm install
+\end{lstlisting}
+
+\section{Running the system}
+\begin{lstlisting}[language=sh, caption={Start backend and frontend.}]
+# Terminal 1 - backend (port 8000)
+cd roadwatch\backend
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+# Terminal 2 - frontend (port 5173, proxies /api to :8000)
+cd roadwatch\frontend
+npm run dev
+\end{lstlisting}
+
+Open \texttt{http://localhost:5173}; API docs at
+\texttt{http://127.0.0.1:8000/docs}.
+
+\section{Tests}
+\begin{lstlisting}[language=sh, caption={Run the test suites.}]
+cd roadwatch\backend
+python -m pytest          # 53 tests
+cd ..\frontend
+npm test                  # vitest
+npm run build             # type-check + production build
+\end{lstlisting}
+
+\section{Model weights}
+Weights are not committed. Either set \texttt{ROADWATCH\_MODEL\_PATH} in
+\texttt{.env} or place \texttt{best.pt} in \texttt{roadwatch/models/}.
+
+\section{Resetting the database}
+\begin{lstlisting}[language=sh, caption={Clear all records (keeps schema).}]
+cd roadwatch
+python scripts/clear_database.py              # timestamped backup, then clear
+python scripts/clear_database.py --no-backup  # skip the backup
+\end{lstlisting}
+
+\section{Reproducing the fine-tuning run}
+\begin{lstlisting}[language=sh, caption={Fine-tune YOLOv8s on the Kaggle subset.}]
+python -m pip install kagglehub
+python roadwatch/scripts/download_kaggle_dataset.py
+python roadwatch/scripts/prepare_kaggle_subset.py
+python roadwatch/scripts/train_finetune.py
+\end{lstlisting}
+
+\end{document}

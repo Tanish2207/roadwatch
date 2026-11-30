@@ -1,0 +1,17 @@
+.night-companion-hero {
+  color: #fff;
+  background-color: #080d1e;
+  background-image:
+    linear-gradient(90deg, #080d1ebf 0%, #080d1e45 52%, #080d1e00 100%),
+    url("../assets/night-expressway.jpg");
+  background-position: center, 68% center;
+  background-size: cover;
+}
+
+@media (max-width: 639px) {
+  .night-companion-hero {
+    background-image:
+      linear-gradient(90deg, #080d1eed 0%, #080d1e80 100%),
+      url("../assets/night-expressway.jpg");
+  }
+}

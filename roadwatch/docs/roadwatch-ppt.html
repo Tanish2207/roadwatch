@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoadWatch — Project Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- RoadWatch neo-brutalist deck tokens ---------- */
+:root{
+  --canvas:#f5f1e8;
+  --ink:#111111;
+  --yellow:#f5e642;
+  --coral:#ff6b5e;
+  --mint:#80e0b4;
+  --blue:#6ca9ff;
+  --surface:#ffffff;
+  --shadow:6px 6px 0 var(--ink);
+  --shadow-sm:4px 4px 0 var(--ink);
+  --border:3px solid var(--ink);
+  --radius:4px;
+  --font-display:"Space Grotesk","Arial Black",sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background-color:var(--canvas);
+  background-image:radial-gradient(rgba(17,17,17,.08) 1.3px, transparent 1.3px);
+  background-size:26px 26px;
+  color:var(--ink);
+  font-family:var(--font-body);
+  overflow:hidden;
+}
+::selection{background:var(--yellow);color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ---------- Deck & slides ---------- */
+.deck{position:relative;width:100vw;height:100vh;overflow:hidden;--dir:1}
+.slide{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:56px 72px 92px;
+  opacity:0;visibility:hidden;
+  transform:translateX(calc(var(--dir) * 30px));
+  transition:opacity .38s ease, transform .38s cubic-bezier(.2,.7,.3,1), visibility 0s linear .38s;
+}
+.slide.active{
+  opacity:1;visibility:visible;transform:none;
+  transition-delay:0s,0s,0s;
+}
+.slide__inner{position:relative;width:min(1440px,100%);max-height:100%}
+.slide::after{
+  content:attr(data-num);
+  position:absolute;right:52px;bottom:78px;
+  font-family:var(--font-display);font-weight:700;font-size:170px;line-height:1;
+  color:rgba(17,17,17,.055);pointer-events:none;user-select:none;
+}
+
+/* staggered entrance */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.anim{opacity:0}
+.slide.active .anim{
+  animation:rise .5s cubic-bezier(.2,.7,.3,1) both;
+  animation-delay:calc(var(--d,0) * 70ms + 50ms);
+}
+
+/* ---------- Type ---------- */
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-family:var(--font-mono);font-size:.72rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;
+  padding:.34rem .7rem;border:2px solid var(--ink);border-radius:var(--radius);
+  background:var(--yellow);box-shadow:3px 3px 0 var(--ink);
+}
+.eyebrow.c-coral{background:var(--coral)}
+.eyebrow.c-mint{background:var(--mint)}
+.eyebrow.c-blue{background:var(--blue)}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;margin:0}
+.slide-title{
+  text-transform:uppercase;line-height:1.02;
+  font-size:clamp(1.9rem,4vw,3.6rem);
+  margin:.7rem 0 .5rem;
+}
+.lead{font-size:clamp(.98rem,1.25vw,1.2rem);line-height:1.55;max-width:70ch;margin:.35rem 0 0}
+.small{font-size:.9rem;line-height:1.5}
+b,strong{font-weight:600}
+.mono{font-family:var(--font-mono)}
+
+/* ---------- Primitives ---------- */
+.card{
+  background:var(--surface);border:var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 18px;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.card h3{font-size:1.02rem;text-transform:uppercase;margin-bottom:.4rem}
+.card p{margin:0;font-size:.92rem;line-height:1.5}
+.card.accent-y{background:var(--yellow)}
+.card.accent-m{background:var(--mint)}
+.card.accent-b{background:var(--blue)}
+.card.accent-c{background:var(--coral)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.chip{
+  display:inline-flex;align-items:center;gap:.4rem;
+  font-family:var(--font-mono);font-size:.7rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;
+  padding:.32rem .6rem;border:2px solid var(--ink);border-radius:var(--radius);
+  background:var(--surface);box-shadow:3px 3px 0 var(--ink);
+}
+.chip.c-y{background:var(--yellow)}
+.chip.c-m{background:var(--mint)}
+.chip.c-b{background:var(--blue)}
+.chip.c-c{background:var(--coral)}
+.step__n{
+  width:40px;height:40px;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:700;font-size:1.15rem;
+  border:3px solid var(--ink);background:var(--yellow);
+  box-shadow:3px 3px 0 var(--ink);margin-bottom:10px;
+}
+.banner{
+  border:var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:14px 18px;font-size:.95rem;line-height:1.5;background:var(--mint);
+}
+.banner.coral{background:var(--coral)}
+.banner b{font-family:var(--font-display);text-transform:uppercase}
+
+/* ---------- Screenshots ---------- */
+.shot{
+  background:var(--surface);border:var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{
+  font-family:var(--font-mono);font-size:.72rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:8px 12px;border-top:3px solid var(--ink);background:var(--yellow);
+  display:flex;justify-content:space-between;gap:10px;
+}
+.shot figcaption span{color:rgba(17,17,17,.6);font-weight:500}
+figure{margin:0}
+
+/* ---------- Table ---------- */
+table.metrics{
+  width:100%;border-collapse:collapse;
+  font-family:var(--font-mono);font-size:.92rem;background:var(--surface);
+  border:var(--border);box-shadow:var(--shadow);
+}
+table.metrics th,table.metrics td{border:2px solid var(--ink);padding:9px 12px}
+table.metrics th{background:var(--yellow);text-transform:uppercase;font-size:.74rem;letter-spacing:.06em}
+table.metrics td:not(:first-child){text-align:right}
+table.metrics tr:last-child td{background:#fbfaf6}
+table.metrics td:first-child{font-weight:700}
+
+/* ---------- Run-detail list ---------- */
+.runlist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.runlist li{
+  background:var(--surface);border:var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:10px 14px;font-size:.92rem;line-height:1.45;
+}
+.runlist .k{
+  display:inline-block;min-width:92px;text-align:center;
+  font-family:var(--font-mono);font-size:.66rem;font-weight:700;
+  text-transform:uppercase;background:var(--yellow);
+  border:2px solid var(--ink);padding:.12rem .45rem;margin-right:.55rem;
+  vertical-align:1px;
+}
+
+/* ---------- Stats ---------- */
+.stats{display:flex;flex-wrap:wrap;gap:14px}
+.stat{
+  background:var(--surface);border:var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:10px 16px;min-width:118px;
+}
+.stat b{display:block;font-family:var(--font-display);font-size:1.5rem;line-height:1.1}
+.stat span{font-family:var(--font-mono);font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:rgba(17,17,17,.65)}
+
+/* ---------- Video ---------- */
+.vid-wrap{
+  position:relative;border:var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);background:#000;overflow:hidden;
+  width:fit-content;margin:0 auto;
+}
+.vid-wrap video{display:block;width:100%;max-width:1100px;max-height:54vh}
+.vid-play{
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:rgba(17,17,17,.38);cursor:pointer;border:0;padding:0;
+  transition:opacity .25s ease;
+}
+.vid-play[hidden]{display:none}
+.vid-play .btn{
+  font-family:var(--font-display);font-weight:700;font-size:1.15rem;
+  text-transform:uppercase;letter-spacing:.03em;
+  background:var(--yellow);color:var(--ink);
+  border:3px solid var(--ink);border-radius:var(--radius);
+  box-shadow:6px 6px 0 var(--ink);padding:.8rem 1.6rem;
+}
+
+/* ---------- Decorative stickers ---------- */
+.sticker{
+  position:absolute;border:3px solid var(--ink);border-radius:var(--radius);
+  box-shadow:var(--shadow);pointer-events:none;
+}
+.float-a{animation:floatA 6s ease-in-out infinite alternate}
+.float-b{animation:floatB 7s ease-in-out infinite alternate}
+@keyframes floatA{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-12px) rotate(-3deg)}}
+@keyframes floatB{from{transform:translateY(0) rotate(5deg)}to{transform:translateY(10px) rotate(8deg)}}
+
+/* ---------- Progress + HUD ---------- */
+.progress{
+  position:fixed;top:0;left:0;right:0;height:8px;z-index:60;
+  background:var(--canvas);border-bottom:3px solid var(--ink);
+}
+.progress__bar{
+  height:100%;width:0;background:var(--yellow);
+  transition:width .4s cubic-bezier(.2,.7,.3,1);
+}
+.hud{
+  position:fixed;left:0;right:0;bottom:0;height:62px;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 22px;background:var(--canvas);border-top:3px solid var(--ink);
+}
+.hud__label{
+  font-family:var(--font-mono);font-size:.72rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:12px;
+}
+.hud__counter{background:var(--ink);color:var(--canvas);padding:.24rem .55rem;border-radius:3px}
+.dots{display:flex;gap:7px;align-items:center}
+.dots button{
+  width:13px;height:13px;padding:0;cursor:pointer;
+  border:2px solid var(--ink);background:var(--surface);border-radius:2px;
+  transition:background .15s ease, transform .15s ease;
+}
+.dots button:hover{transform:translateY(-2px)}
+.dots button.on{background:var(--yellow);box-shadow:2px 2px 0 var(--ink)}
+.hud__nav{display:flex;gap:10px;align-items:center}
+.navbtn{
+  min-width:44px;height:36px;cursor:pointer;
+  font-family:var(--font-display);font-weight:700;font-size:.95rem;
+  background:var(--surface);color:var(--ink);
+  border:3px solid var(--ink);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+  transition:transform 80ms ease, box-shadow 80ms ease;
+}
+.navbtn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.navbtn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.navbtn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:var(--shadow-sm)}
+.hint{
+  font-family:var(--font-mono);font-size:.7rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;color:rgba(17,17,17,.6);
+}
+
+/* ---------- Responsive-ish ---------- */
+@media (max-width:1100px){
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:repeat(2,1fr)}
+  .slide{padding:44px 40px 92px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .anim,.slide.active .anim{opacity:1 !important}
+}
+@media print{
+  body{overflow:visible;background:#fff}
+  .hud,.progress{display:none}
+  .deck{height:auto;overflow:visible}
+  .slide{position:static;opacity:1;visibility:visible;transform:none;
+    height:auto;min-height:92vh;page-break-after:always;padding:40px}
+  .anim{opacity:1 !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress__bar" id="bar"></div></div>
+
+<main class="deck" id="deck">
+
+  <!-- ============ 01 · TITLE ============ -->
+  <section class="slide active" data-num="01" aria-label="Title">
+    <div class="slide__inner">
+      <div class="sticker float-a" style="width:74px;height:74px;background:var(--coral);top:-8px;right:6%"></div>
+      <div class="sticker float-b" style="width:54px;height:54px;background:var(--blue);top:120px;right:16%"></div>
+      <div class="sticker float-a" style="width:44px;height:44px;background:var(--mint);bottom:-10px;left:58%;animation-delay:1.4s"></div>
+
+      <div class="anim" style="--d:0"><span class="eyebrow">Prototype · Local-first · Deep learning</span></div>
+      <h1 class="slide-title anim" style="--d:1;font-size:clamp(3.2rem,9vw,7.5rem)">RoadWatch</h1>
+      <p class="lead anim" style="--d:2;font-size:clamp(1.05rem,1.6vw,1.45rem);max-width:64ch">
+        Turn ordinary dashcam footage into a <b>live pothole map</b> — YOLO detection,
+        GPS association, deduplicated hazard records and route-simulation alerts,
+        all running on this machine.
+      </p>
+      <div class="anim" style="--d:3;display:flex;gap:12px;flex-wrap:wrap;margin-top:26px">
+        <span class="chip c-y">YOLOv8s</span>
+        <span class="chip c-m">FastAPI</span>
+        <span class="chip c-b">React + Leaflet</span>
+        <span class="chip">SQLite</span>
+        <span class="chip c-c">Neo-brutalist UI</span>
+      </div>
+      <div class="anim" style="--d:4;display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:30px">
+        <span class="chip">14 slides</span>
+        <span class="chip">Demo: lodhaTour.mp4 → annotated.mp4</span>
+        <span class="chip">Fine-tuned YOLOv8 included</span>
+      </div>
+      <p class="hint anim" style="--d:5;margin-top:34px">← → arrow keys / space to navigate · dots jump to a slide</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 · THE NEED ============ -->
+  <section class="slide" data-num="02" aria-label="Real-world need">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow c-coral">01 · The need</span></div>
+      <h2 class="slide-title anim" style="--d:1">Roads break. Finding them is slow.</h2>
+      <div class="grid-4" style="margin-top:26px">
+        <div class="card anim" style="--d:2">
+          <h3>Reactive costs more</h3>
+          <p>A small pothole becomes a crater. Preventive repair is far cheaper than
+             emergency patching — and drivers pay for it in tyres, rims and suspensions.</p>
+        </div>
+        <div class="card anim" style="--d:3">
+          <h3>Survey bottleneck</h3>
+          <p>Manual inspection is periodic, subjective and risky. Crews can only cover a
+             fraction of a network, so most damage is found after complaints or incidents.</p>
+        </div>
+        <div class="card anim" style="--d:4">
+          <h3>Footage is wasted</h3>
+          <p>Dashcams and phone cameras already record every trip — an untapped sensor
+             network that just needs to become structured, geolocated data.</p>
+        </div>
+        <div class="card anim" style="--d:5">
+          <h3>Two-wheelers pay</h3>
+          <p>In dense traffic, an unseen pothole is a serious safety hazard for motorcycles
+             and cyclists, especially at night or in rain.</p>
+        </div>
+      </div>
+      <div class="banner anim" style="--d:6;margin-top:26px">
+        <b>The bet:</b> cheap video + local AI = continuous, objective road-condition capture —
+        no special survey vehicles, no cloud upload, no waiting for the next inspection cycle.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 · OVERVIEW ============ -->
+  <section class="slide" data-num="03" aria-label="Project overview">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow c-mint">02 · Overview</span></div>
+      <h2 class="slide-title anim" style="--d:1">One pipeline, four experiences</h2>
+      <p class="lead anim" style="--d:2">
+        Upload a video → frames are sampled → YOLO detects potholes → detections are tied to
+        GPS → repeats collapse into single hazard records → everything becomes browsable on a map.
+      </p>
+      <div class="grid-4" style="margin-top:24px">
+        <div class="card anim" style="--d:3"><h3>Dashboard</h3>
+          <p>Job queue, backend &amp; model health, hazard totals at a glance.</p></div>
+        <div class="card anim" style="--d:4"><h3>Detection studio</h3>
+          <p>Upload video, watch inference run frame-by-frame, inspect every result.</p></div>
+        <div class="card anim" style="--d:5"><h3>Hazard map</h3>
+          <p>Filters, clustering, severity tiers and a detail drawer per hazard.</p></div>
+        <div class="card anim" style="--d:6"><h3>Route simulation</h3>
+          <p>Drive a demo route; get proximity alerts for hazards ahead of the vehicle.</p></div>
+      </div>
+      <div class="banner anim" style="--d:7;margin-top:24px">
+        <b>Local-first privacy:</b> video, frames, GPS and inference never leave this machine.
+        The only external traffic is map tiles (Esri satellite or OpenStreetMap) when a map is open.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 · PIPELINE ============ -->
+  <section class="slide" data-num="04" aria-label="Architecture pipeline">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow c-blue">03 · Architecture</span></div>
+      <h2 class="slide-title anim" style="--d:1">From video to hazard records</h2>
+      <div class="grid-3" style="margin-top:26px">
+        <div class="card anim" style="--d:2"><div class="step__n">1</div>
+          <h3>Upload</h3><p>Video in, plus an optional GPS sidecar CSV
+          <span class="mono small">(timestamp, lat, lon, speed, heading)</span>.</p></div>
+        <div class="card anim" style="--d:3"><div class="step__n" style="background:var(--mint)">2</div>
+          <h3>Sample</h3><p>Frames extracted at a configurable rate (OpenCV / FFmpeg)
+          to keep CPU inference tractable.</p></div>
+        <div class="card anim" style="--d:4"><div class="step__n" style="background:var(--blue)">3</div>
+          <h3>Detect</h3><p>YOLOv8 runs on every sampled frame → bounding box +
+          confidence for each sighting.</p></div>
+        <div class="card anim" style="--d:5"><div class="step__n" style="background:var(--coral)">4</div>
+          <h3>Locate</h3><p>Each sighting is matched to the nearest GPS fix
+          (±5 s tolerance, interpolated between points).</p></div>
+        <div class="card anim" style="--d:6"><div class="step__n">5</div>
+          <h3>Aggregate</h3><p>Repeat sightings merge into one deduplicated hazard;
+          bbox area share → small / medium / severe tier.</p></div>
+        <div class="card anim" style="--d:7"><div class="step__n" style="background:var(--mint)">6</div>
+          <h3>Explore</h3><p>Map filters &amp; detail drawers; simulation alerts inside a
+          warning radius and a ±60° forward corridor.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 · TECH STACK ============ -->
+  <section class="slide" data-num="05" aria-label="Technology stack">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow">04 · Stack</span></div>
+      <h2 class="slide-title anim" style="--d:1">What it's built with</h2>
+      <div class="grid-4" style="margin-top:26px">
+        <div class="card anim" style="--d:2">
+          <span class="chip c-y" style="margin-bottom:10px">Frontend</span>
+          <ul class="runlist" style="margin-top:12px">
+            <li style="box-shadow:none;border-width:2px">React + Vite + TypeScript</li>
+            <li style="box-shadow:none;border-width:2px">Tailwind CSS v4 design tokens</li>
+            <li style="box-shadow:none;border-width:2px">React Router — 5 pages</li>
+            <li style="box-shadow:none;border-width:2px">Leaflet map: Esri ↔ OSM, no API key</li>
+            <li style="box-shadow:none;border-width:2px">Vitest unit tests</li>
+          </ul>
+        </div>
+        <div class="card anim" style="--d:3">
+          <span class="chip c-m" style="margin-bottom:10px">Backend</span>
+          <ul class="runlist" style="margin-top:12px">
+            <li style="box-shadow:none;border-width:2px">FastAPI + Uvicorn</li>
+            <li style="box-shadow:none;border-width:2px">SQLite: jobs, hazards, observations, status history</li>
+            <li style="box-shadow:none;border-width:2px">REST: /api/health · /jobs · /hazards · /simulation</li>
+            <li style="box-shadow:none;border-width:2px">53 pytest tests</li>
+          </ul>
+        </div>
+        <div class="card anim" style="--d:4">
+          <span class="chip c-b" style="margin-bottom:10px">Machine learning</span>
+          <ul class="runlist" style="margin-top:12px">
+            <li style="box-shadow:none;border-width:2px">PyTorch + Ultralytics YOLOv8s</li>
+            <li style="box-shadow:none;border-width:2px">OpenCV frame sampling</li>
+            <li style="box-shadow:none;border-width:2px">FFmpeg video export</li>
+            <li style="box-shadow:none;border-width:2px">CPU inference, fully offline</li>
+            <li style="box-shadow:none;border-width:2px">Weights swappable via env var</li>
+          </ul>
+        </div>
+        <div class="card anim" style="--d:5">
+          <span class="chip c-c" style="margin-bottom:10px">Local ops</span>
+          <ul class="runlist" style="margin-top:12px">
+            <li style="box-shadow:none;border-width:2px">.env config: model path, upload cap, defaults</li>
+            <li style="box-shadow:none;border-width:2px">Dataset prep + fine-tune scripts</li>
+            <li style="box-shadow:none;border-width:2px">DB reset with timestamped backup</li>
+            <li style="box-shadow:none;border-width:2px">Docs in <span class="mono">roadwatch/docs</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 · MODEL ============ -->
+  <section class="slide" data-num="06" aria-label="Detection model">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow c-blue">05 · Detection model</span></div>
+      <h2 class="slide-title anim" style="--d:1">YOLOv8s, loaded locally</h2>
+      <div class="grid-2" style="margin-top:22px;align-items:start">
+        <div>
+          <ul class="runlist">
+            <li class="anim" style="--d:2"><span class="k">Model</span>
+              <b>YOLOv8s</b> — single class: <span class="mono">pothole</span>.</li>
+            <li class="anim" style="--d:3"><span class="k">Weights</span>
+              Hugging Face <span class="mono">Samdutse/pothole-yolov8</span> →
+              <span class="mono">models/best.pt</span> (never committed to git).</li>
+            <li class="anim" style="--d:4"><span class="k">Switch</span>
+              <span class="mono">ROADWATCH_MODEL_PATH</span> picks any <span class="mono">.pt</span>;
+              empty ⇒ auto-discover <span class="mono">models/*.pt</span>.</li>
+            <li class="anim" style="--d:5"><span class="k">Runtime</span>
+              Fully offline once weights are present; confidence threshold &amp; image size
+              configurable in Settings.</li>
+            <li class="anim" style="--d:6"><span class="k">Output</span>
+              Per-frame bbox + confidence → observations → aggregated hazard records.</li>
+          </ul>
+        </div>
+        <figure class="shot anim" style="--d:4">
+          <img src="../../runs/detect/predict/road.jpg" alt="Sample YOLO prediction: pothole detected with confidence 0.84">
+          <figcaption>Sample inference <span>conf 0.84 · runs/detect/predict</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 07 · FINE-TUNING ============ -->
+  <section class="slide" data-num="07" aria-label="YOLO fine-tuning">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow c-coral">06 · Fine-tuning</span></div>
+      <h2 class="slide-title anim" style="--d:1">We fine-tuned YOLO ourselves</h2>
+      <div class="grid-2" style="margin-top:20px;align-items:start;gap:28px">
+        <ul class="runlist">
+          <li class="anim" style="--d:2"><span class="k">Data</span>
+            Kaggle <span class="mono">andrewmvd/pothole-detection</span> — 665 images with
+            Pascal VOC bounding boxes, fetched via KaggleHub.</li>
+          <li class="anim" style="--d:3"><span class="k">Sample</span>
+            120 images, seed <span class="mono">20261119</span> → 90 train / 15 val / 15 test
+            (341 labeled boxes).</li>
+          <li class="anim" style="--d:4"><span class="k">Start</span>
+            YOLOv8s checkpoint <span class="mono">models/best.pt</span> (HF
+            <span class="mono">Samdutse/pothole-yolov8</span>).</li>
+          <li class="anim" style="--d:5"><span class="k">Train</span>
+            Ultralytics · 416 px · batch 4 · CPU · early stop at epoch 4 (best weights: epoch 1).</li>
+          <li class="anim" style="--d:6"><span class="k">Output</span>
+            <span class="mono">models/roadwatch-pothole-finetuned.pt</span> (22.5 MB) ·
+            artifacts in <span class="mono">runs/finetune/andrewmvd-120/</span>.</li>
+        </ul>
+        <div>
+          <table class="metrics anim" style="--d:4">
+            <thead><tr><th>Weights</th><th>Precision</th><th>Recall</th><th>mAP50</th><th>mAP50-95</th></tr></thead>
+            <tbody>
+              <tr><td>Original</td><td>1.000</td><td>0.865</td><td>0.9522</td><td>0.6557</td></tr>
+              <tr><td>Fine-tuned</td><td>0.833</td><td>0.926</td><td>0.9495</td><td>0.6503</td></tr>
+            </tbody>
+          </table>
+          <div class="banner coral anim" style="--d:5;margin-top:20px;font-size:.9rem">
+            <b>Honest note →</b> this small run demonstrates the <i>training pipeline</i>.
+            The fine-tuned checkpoint found more labeled potholes but also more false
+            detections, and its aggregate test metrics were slightly lower — so the original
+            <span class="mono">best.pt</span> remains the default. Swap checkpoints with
+            <span class="mono">ROADWATCH_MODEL_PATH</span>. Possible train-set overlap with the
+            checkpoint card's data; a fair comparison needs fresh, labeled dashcam footage.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 08 · UI: DASHBOARD + STUDIO ============ -->
+  <section class="slide" data-num="08" aria-label="UI tour: dashboard and studio">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow">07 · Product tour 1/3</span></div>
+      <h2 class="slide-title anim" style="--d:1">Dashboard &amp; detection studio</h2>
+      <div class="grid-2" style="margin-top:22px">
+        <figure class="shot anim" style="--d:2">
+          <img src="screenshots/dashboard.png" alt="RoadWatch dashboard screenshot">
+          <figcaption>Dashboard <span>jobs · health · hazard totals</span></figcaption>
+        </figure>
+        <figure class="shot anim" style="--d:3">
+          <img src="screenshots/studio.png" alt="RoadWatch detection studio screenshot">
+          <figcaption>Detection studio <span>upload → run → inspect</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 09 · UI: MAP + SIMULATION ============ -->
+  <section class="slide" data-num="09" aria-label="UI tour: map and simulation">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow c-mint">08 · Product tour 2/3</span></div>
+      <h2 class="slide-title anim" style="--d:1">Hazard map &amp; route simulation</h2>
+      <div class="grid-2" style="margin-top:22px">
+        <figure class="shot anim" style="--d:2">
+          <img src="screenshots/map.png" alt="RoadWatch hazard map screenshot">
+          <figcaption>Hazard map <span>filters · clusters · detail drawer</span></figcaption>
+        </figure>
+        <figure class="shot anim" style="--d:3">
+          <img src="screenshots/simulation.png" alt="RoadWatch route simulation screenshot">
+          <figcaption>Route simulation <span>radius + corridor alerts</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10 · UI: SETTINGS ============ -->
+  <section class="slide" data-num="10" aria-label="UI tour: settings">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow c-blue">09 · Product tour 3/3</span></div>
+      <h2 class="slide-title anim" style="--d:1">Settings, limits &amp; privacy</h2>
+      <div class="grid-2" style="margin-top:22px;align-items:start;gap:28px">
+        <figure class="shot anim" style="--d:2">
+          <img src="screenshots/settings.png" alt="RoadWatch settings screenshot">
+          <figcaption>Settings <span>model · defaults · privacy</span></figcaption>
+        </figure>
+        <div>
+          <ul class="runlist">
+            <li class="anim" style="--d:3"><span class="k">Model</span>
+              Which <span class="mono">.pt</span> is loaded, readiness, inference device.</li>
+            <li class="anim" style="--d:4"><span class="k">Defaults</span>
+              Sampling rate, confidence threshold, image size — overridable per run.</li>
+            <li class="anim" style="--d:5"><span class="k">Limits</span>
+              Upload cap (default 512 MB) and other job guards.</li>
+            <li class="anim" style="--d:6"><span class="k">Privacy</span>
+              What stays local, what leaves the machine (map tiles only).</li>
+            <li class="anim" style="--d:7"><span class="k">Maintain</span>
+              <span class="mono">clear_database.py</span> with timestamped backup; backfill scripts.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 11 · VIDEO DEMO ============ -->
+  <section class="slide" data-num="11" aria-label="Annotated video demo">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow c-coral">10 · Live demo</span></div>
+      <h2 class="slide-title anim" style="--d:1">Annotated output — lodhaTour.mp4</h2>
+      <div class="vid-wrap anim" style="--d:2;margin-top:18px">
+        <video id="demoVideo" controls preload="metadata" playsinline
+               src="../annotated.mp4"></video>
+        <button class="vid-play" id="playOverlay" aria-label="Play demo video">
+          <span class="btn">▶ Play demo</span>
+        </button>
+      </div>
+      <div class="stats anim" style="--d:3;margin-top:22px;justify-content:center">
+        <div class="stat"><b>107 s</b><span>Duration</span></div>
+        <div class="stat"><b>1364×674</b><span>30 fps</span></div>
+        <div class="stat"><b>108</b><span>Frames sampled</span></div>
+        <div class="stat"><b>28</b><span>Detections</span></div>
+        <div class="stat"><b>annotated.mp4</b><span>Output</span></div>
+      </div>
+      <p class="hint anim" style="--d:4;margin-top:16px;text-align:center">
+        Same pipeline that feeds the map · source: roadwatch/lodhaTour.mp4 · drawn per frame with YOLO
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 12 · LIMITATIONS ============ -->
+  <section class="slide" data-num="12" aria-label="Known limitations">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow c-coral">11 · Honest status</span></div>
+      <h2 class="slide-title anim" style="--d:1">What it doesn't do yet</h2>
+      <div class="grid-4" style="margin-top:26px">
+        <div class="card anim" style="--d:2"><h3>Approximate GPS</h3>
+          <p>Nearest-timestamp matching (±5 s). Reported coordinates are the
+             <i>vehicle's</i> position, not the pothole's.</p></div>
+        <div class="card anim" style="--d:3"><h3>No metric size</h3>
+          <p>Pixel measurements only — bbox area fraction drives severity tiers.
+             No depth or real-world dimensions without camera calibration.</p></div>
+        <div class="card anim" style="--d:4"><h3>Detection errors</h3>
+          <p>False positives and false negatives are possible; confidence is always
+             displayed and filters are always available.</p></div>
+        <div class="card anim" style="--d:5"><h3>MVP scope</h3>
+          <p>No dashcam hardware integration, cloud sync, accounts or mobile app.
+             Alerts are experimental — not a driving aid.</p></div>
+      </div>
+      <div class="banner coral anim" style="--d:6;margin-top:26px">
+        <b>Prototype:</b> all data is local. Map tiles reveal your viewport to the tile provider.
+        Alerts must never be the sole basis for driving decisions.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 13 · FUTURE SCOPE ============ -->
+  <section class="slide" data-num="13" aria-label="Future scope">
+    <div class="slide__inner">
+      <div class="anim" style="--d:0"><span class="eyebrow c-mint">12 · What's next</span></div>
+      <h2 class="slide-title anim" style="--d:1">Future scope</h2>
+      <div class="grid-3" style="margin-top:26px">
+        <div class="card accent-y anim" style="--d:2"><h3>Live sources</h3>
+          <p>Dashcam / telemetry ingestion with real GPS instead of a sidecar CSV.</p></div>
+        <div class="card anim" style="--d:3"><h3>Richer classes</h3>
+          <p>Cracks, ruts, debris, open manholes, waterlogging — not just potholes.</p></div>
+        <div class="card anim" style="--d:4"><h3>Real geometry</h3>
+          <p>Camera calibration or mono-depth for metric size and depth estimates.</p></div>
+        <div class="card anim" style="--d:5"><h3>Smarter fusion</h3>
+          <p>Map-matched positions, odometry smoothing, road-segment level aggregation.</p></div>
+        <div class="card anim" style="--d:6"><h3>Sharing</h3>
+          <p>Municipal dashboard, work-order export, opt-in crowd-sourced reports.</p></div>
+        <div class="card accent-m anim" style="--d:7"><h3>Edge &amp; mobile</h3>
+          <p>On-device inference and in-vehicle alerts — from the lab to the road.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 14 · CLOSING ============ -->
+  <section class="slide" data-num="14" aria-label="Closing">
+    <div class="slide__inner" style="text-align:center">
+      <div class="sticker float-b" style="width:60px;height:60px;background:var(--yellow);top:-6px;left:12%"></div>
+      <div class="sticker float-a" style="width:46px;height:46px;background:var(--mint);bottom:40px;right:14%;animation-delay:.9s"></div>
+      <div class="anim" style="--d:0"><span class="eyebrow c-blue">Thank you</span></div>
+      <h2 class="slide-title anim" style="--d:1;font-size:clamp(2.6rem,6vw,5rem)">Questions?</h2>
+      <p class="lead anim" style="--d:2;margin:12px auto 0;max-width:60ch">
+        RoadWatch — local-first AI road-hazard detection &amp; mapping.
+        Prototype built with YOLOv8, FastAPI, React and Leaflet.
+      </p>
+      <div class="anim" style="--d:3;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:26px">
+        <span class="chip c-y">roadwatch/README.md</span>
+        <span class="chip c-m">docs/finetuning-run.md</span>
+        <span class="chip c-b">API: 127.0.0.1:8000/docs</span>
+        <span class="chip c-c">App: localhost:5173</span>
+      </div>
+      <div class="anim" style="--d:4;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px">
+        <span class="chip">Fine-tune artifacts: runs/finetune/andrewmvd-120/</span>
+        <span class="chip">Weights: ROADWATCH_MODEL_PATH</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="hud">
+  <div class="hud__label">
+    <span>RoadWatch · Project deck</span>
+    <span class="hud__counter" id="counter">01 / 14</span>
+    <span class="hint" id="slideName">Title</span>
+  </div>
+  <nav class="dots" id="dots" aria-label="Slide picker"></nav>
+  <div class="hud__nav">
+    <span class="hint">← → · space</span>
+    <button class="navbtn" id="prev" aria-label="Previous slide">←</button>
+    <button class="navbtn" id="next" aria-label="Next slide">→</button>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var deck   = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var bar    = document.getElementById('bar');
+  var dots   = document.getElementById('dots');
+  var counter= document.getElementById('counter');
+  var nameEl = document.getElementById('slideName');
+  var prevBtn= document.getElementById('prev');
+  var nextBtn= document.getElementById('next');
+  var total  = slides.length;
+  var index  = 0;
+  var names  = ['Title','The need','Overview','Architecture','Stack','Model','Fine-tuning',
+                'Dashboard + Studio','Map + Simulation','Settings','Video demo',
+                'Limitations','Future scope','Closing'];
+
+  // build dot picker
+  slides.forEach(function(_, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Go to slide ' + (i+1));
+    b.addEventListener('click', function(){ go(i); });
+    dots.appendChild(b);
+  });
+  var dotBtns = Array.prototype.slice.call(dots.children);
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  function go(n){
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === index) return;
+    var dir = n > index ? 1 : -1;
+    deck.style.setProperty('--dir', dir);
+    slides[index].classList.remove('active');
+    slides[index].setAttribute('aria-hidden','true');
+    index = n;
+    var s = slides[index];
+    s.classList.add('active');
+    s.setAttribute('aria-hidden','false');
+    // restart staggered entrance
+    s.querySelectorAll('.anim').forEach(function(el){
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+    update();
+    if (location.hash !== '#' + (index + 1)) {
+      history.replaceState(null, '', '#' + (index + 1));
+    }
+    pauseVideoIfLeft();
+  }
+
+  function update(){
+    counter.textContent = pad(index + 1) + ' / ' + pad(total);
+    nameEl.textContent = names[index] || '';
+    bar.style.width = ((index + 1) / total * 100) + '%';
+    dotBtns.forEach(function(b, i){ b.classList.toggle('on', i === index); });
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === total - 1;
+  }
+
+  // ---- video handling ----
+  var video = document.getElementById('demoVideo');
+  var overlay = document.getElementById('playOverlay');
+  function pauseVideoIfLeft(){
+    if (index !== 10 && video && !video.paused) video.pause();
+  }
+  if (video && overlay){
+    overlay.addEventListener('click', function(){ video.play(); });
+    video.addEventListener('play', function(){ overlay.hidden = true; });
+    video.addEventListener('pause', function(){ overlay.hidden = false; });
+    video.addEventListener('ended', function(){ overlay.hidden = false; });
+  }
+
+  // ---- controls ----
+  prevBtn.addEventListener('click', function(){ go(index - 1); });
+  nextBtn.addEventListener('click', function(){ go(index + 1); });
+
+  document.addEventListener('keydown', function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    switch (e.key){
+      case 'ArrowRight':
+      case 'PageDown':
+      case ' ':
+        e.preventDefault(); go(index + 1); break;
+      case 'ArrowLeft':
+      case 'PageUp':
+        e.preventDefault(); go(index - 1); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+    }
+  });
+
+  // ---- touch swipe ----
+  var tx = null, ty = null;
+  document.addEventListener('touchstart', function(e){
+    tx = e.changedTouches[0].clientX; ty = e.changedTouches[0].clientY;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5){
+      go(index + (dx < 0 ? 1 : -1));
+    }
+    tx = ty = null;
+  }, {passive:true});
+
+  // ---- deep link (#5) ----
+  function fromHash(){
+    var h = parseInt((location.hash || '').replace('#',''), 10);
+    if (!isNaN(h) && h >= 1 && h <= total && h - 1 !== index){
+      deck.style.setProperty('--dir', h - 1 > index ? 1 : -1);
+      slides[index].classList.remove('active');
+      index = h - 1;
+      slides[index].classList.add('active');
+      update();
+      pauseVideoIfLeft();
+    }
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  // init
+  slides.forEach(function(s, i){
+    s.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
+    if (i !== 0) s.classList.remove('active');
+  });
+  fromHash();
+  update();
+})();
+</script>
+</body>
+</html>

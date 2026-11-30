@@ -1,6 +1,6 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { TopBar } from "./TopBar";
 
 const NAV_ITEMS = [
@@ -8,11 +8,15 @@ const NAV_ITEMS = [
   { to: "/studio", label: "Detection Studio", icon: "▶" },
   { to: "/map", label: "Hazard Map", icon: "◆" },
   { to: "/simulation", label: "Simulation", icon: "→" },
+  { to: "/voice-report", label: "Voice Report", icon: "◈" },
+  { to: "/night-companion", label: "Night Companion", icon: "☾" },
   { to: "/settings", label: "Settings", icon: "⚙" },
 ];
 
 export function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const demo = /^\/(night-companion|voice-report)\/?$/i.test(pathname);
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
@@ -72,7 +76,7 @@ export function Layout() {
 
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar onMenuToggle={() => setMenuOpen((v) => !v)} menuOpen={menuOpen} />
+        <TopBar onMenuToggle={() => setMenuOpen((v) => !v)} menuOpen={menuOpen} demo={demo} />
         <main className="flex-1 p-4 md:p-8">
           <Outlet />
         </main>
