@@ -32,6 +32,7 @@ class Settings(BaseSettings):
 
     database_filename: str = "roadwatch.db"
     model_path: str = ""  # explicit override; otherwise auto-discovered
+    auto_download_model: bool = False
 
     # Upload validation
     max_upload_mb: int = 512

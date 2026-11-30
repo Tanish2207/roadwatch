@@ -44,6 +44,10 @@ Copy `.env.example` to `.env` and adjust. Key variable:
 
 ## Model weight setup
 
+Docker Compose downloads the default checkpoint to `roadwatch/models/best.pt`
+on first startup. The instructions below also apply to local development
+without Compose and to custom checkpoints.
+
 Weights are **not** committed to git. Provide them in either way:
 
 1. Set `ROADWATCH_MODEL_PATH` in `.env`, or
@@ -177,9 +181,9 @@ timestamp,latitude,longitude,speed_mps,heading_deg
 
 ## Privacy
 
-Video, frames, GPS and inference stay on this machine. No third-party AI
-services. Only external traffic: map tiles (Esri satellite or OpenStreetMap
-street view) when a map is open.
+Video, frames, GPS and inference stay on the machine running RoadWatch. Docker
+Compose fetches the default checkpoint on first startup. Map views fetch tiles
+from Esri or OpenStreetMap.
 
 ## Fine-tuning
 

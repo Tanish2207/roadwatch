@@ -8,10 +8,10 @@ labelled satellite view or street view), and simulates driving a demo route to
 raise non-repeating hazard alerts.
 
 > **Prototype.** All ML inference, video, GPS and hazard data stay local.
-> The only external traffic is map tiles — Esri satellite by default,
-> switchable to OpenStreetMap street view (a loaded map reveals your viewport
-> to the tile provider). Alerts are experimental and must not be the sole
-> basis for driving decisions.
+> Docker Compose downloads the default model during first startup. Map tiles
+> come from Esri or OpenStreetMap. A loaded map reveals your viewport to the
+> tile provider. Alerts are experimental and must not be the sole basis for
+> driving decisions.
 
 ## Hackathon quick start
 
@@ -24,26 +24,30 @@ docker compose up --build
 Open **http://localhost:8000** for the RoadWatch dashboard. The dashboard,
 hazard map, and demo route playback work with a fresh clone. Startup requires
 no `.env` file or secret keys. The first Docker build needs internet access.
-The optional root `.env.example` lists port, model folder, and upload limit
-overrides.
+The optional root `.env.example` lists the available overrides.
 
-### Enable pothole detection
+### Try pothole detection
 
-1. Put a trusted YOLO pothole checkpoint at `roadwatch/models/best.pt`.
-   The project uses the checkpoint referenced below. Review the model’s
-   terms before redistributing it. [Model card](https://huggingface.co/Samdutse/pothole-yolov8)
-2. Compose mounts that directory read-only at `/weights`, so the API sees
-   the checkpoint at `/weights/best.pt`. RoadWatch detects the file on its
-   next status check and loads it into the CPU worker when the first video
-   is processed. You can add the file while Compose is running.
-3. In **Detection Studio**, upload `potholedRoad.mp4` and
-   `roadwatch/data/demo/potholedRoad_gps.csv` from the repository. Process the
-   clip, then publish its GPS-tagged detections to **Hazard Map**.
+On first startup, RoadWatch downloads and verifies the default YOLO checkpoint
+in the background and saves it to `roadwatch/models/best.pt` on your machine.
+Compose mounts the directory at `/weights`, and the CPU worker reads the file
+on the first video job. An existing checkpoint is reused on later starts.
+[Checkpoint model card](https://huggingface.co/Samdutse/pothole-yolov8)
 
-Without a checkpoint, RoadWatch displays **Model not loaded** and disables
-video inference until the file is available. SQLite, uploads, and output
-files are stored in the `roadwatch-data` Docker volume. Run
-`docker compose down` to stop the app and keep this data.
+When the header says **Model ready**, open **Detection Studio** and upload
+`potholedRoad.mp4` and `roadwatch/data/demo/potholedRoad_gps.csv` from the
+repository. Process the clip, then publish the detections to **Hazard Map**.
+
+If a download fails, the dashboard shows **Model setup required** and the
+map and route simulation remain available. Check `docker compose logs roadwatch`,
+then run `docker compose restart roadwatch` to retry. You can also place your
+own trusted `.pt` in `roadwatch/models/`. If you set `ROADWATCH_MODEL_PATH`,
+use the path inside the container, such as `/weights/custom.pt`. Set
+`ROADWATCH_AUTO_DOWNLOAD_MODEL=false` in a root `.env` to skip the automatic
+download.
+
+SQLite, uploads, and output files are stored in the `roadwatch-data` Docker
+volume. `docker compose down` stops the app and keeps this data.
 
 ## Repository layout
 

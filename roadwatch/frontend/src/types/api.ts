@@ -2,6 +2,7 @@
 
 export interface ModelStatus {
   ready: boolean;
+  downloading: boolean;
   filename: string | null;
   source: string | null;
   classes: string[] | null;

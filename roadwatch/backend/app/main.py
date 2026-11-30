@@ -34,13 +34,14 @@ async def lifespan(_: FastAPI):
         raise RuntimeError("Set ROADWATCH_ACCESS_PASSWORD before starting hosted RoadWatch.")
 
     init_db()
-    from app.ml.model_registry import model_status
+    from app.ml.model_registry import model_status, start_default_model_download
 
     log.info("RoadWatch API starting (env=%s)", settings.environment)
+    start_default_model_download()
     status = model_status()
     if status["ready"]:
         log.info("Model weights ready: %s (%s)", status["filename"], status["source"])
-    else:
+    elif not status["downloading"]:
         log.warning("Model weights not found — image/video inference will be unavailable")
     yield
     log.info("RoadWatch API shutting down")

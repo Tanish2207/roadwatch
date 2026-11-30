@@ -37,9 +37,9 @@ export function Settings() {
           ) : (
             <>
               <div
-                className={`nb-tag self-start ${model?.ready ? "bg-accent-mint" : "bg-accent-coral"}`}
+                className={`nb-tag self-start ${model?.ready ? "bg-accent-mint" : "bg-accent-yellow"}`}
               >
-                {model?.ready ? "READY" : "NOT LOADED"}
+                {model?.ready ? "READY" : model?.downloading ? "DOWNLOADING" : model ? "NOT LOADED" : "CHECKING"}
               </div>
               <div>
                 <Row label="Weights file" value={model?.filename ?? "—"} />

@@ -1,4 +1,4 @@
-import { Activity, Cpu, Menu, X } from "lucide-react";
+import { Activity, Cpu, Menu, TriangleAlert, X } from "lucide-react";
 import { usePoll } from "../hooks/usePoll";
 import type { HealthResponse, Paginated, JobSummary } from "../types/api";
 
@@ -11,7 +11,7 @@ export function TopBar({ onMenuToggle, menuOpen }: TopBarProps) {
   const health = usePoll<HealthResponse>("/health", 5000);
   const jobs = usePoll<Paginated<JobSummary>>("/jobs?page=1&page_size=5", 8000);
 
-  const modelReady = health.data?.model.ready ?? false;
+  const model = health.data?.model;
   const activeJobs =
     jobs.data?.items.filter((j) => j.status === "queued" || j.status === "processing").length ?? 0;
 
@@ -47,16 +47,34 @@ export function TopBar({ onMenuToggle, menuOpen }: TopBarProps) {
         </span>
 
         {/* Model readiness */}
-        <span className={`nb-tag ${modelReady ? "bg-accent-mint" : "bg-accent-yellow"}`}>
-          <Cpu size={12} />
-          {modelReady ? `MODEL READY · ${health.data?.model.filename}` : "MODEL NOT LOADED"}
-        </span>
+        {model?.ready && (
+          <span className="nb-tag bg-accent-mint">
+            <Cpu size={12} /> MODEL READY · {model.filename}
+          </span>
+        )}
 
         {/* Processing queue */}
         <span className="nb-tag bg-accent-blue">
           {activeJobs} IN QUEUE
         </span>
       </div>
+
+      {model && !model.ready && (
+        <p
+          className="flex w-full items-start gap-2 border-[3px] border-ink bg-accent-yellow p-3 text-sm"
+          role={model.downloading ? "status" : "alert"}
+        >
+          {model.downloading ? (
+            <Cpu size={18} className="shrink-0" aria-hidden />
+          ) : (
+            <TriangleAlert size={18} className="shrink-0" aria-hidden />
+          )}
+          <span>
+            {!model.downloading && <strong>Model setup required. </strong>}
+            {model.hint}
+          </span>
+        </p>
+      )}
     </header>
   );
 }

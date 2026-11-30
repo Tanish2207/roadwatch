@@ -388,9 +388,9 @@ export function DetectionStudio() {
           </label>
 
           <div className="mt-auto flex flex-col gap-3">
-            {!modelReady && (
+            {health.data && !modelReady && (
               <p className="nb-tag bg-accent-yellow self-start">
-                Model weights not loaded — see Settings
+                {health.data.model.downloading ? "Downloading model weights…" : "Model setup required"}
               </p>
             )}
             <div className="flex gap-3">
