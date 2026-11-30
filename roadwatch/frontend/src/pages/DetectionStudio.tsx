@@ -282,7 +282,7 @@ export function DetectionStudio() {
       <header className="nb-card bg-accent-blue p-6 md:p-8">
         <h1 className="nb-page-title">Drop a dashcam clip. Find the hazards.</h1>
         <p className="mt-2 font-mono text-sm">
-          MP4 preferred · GPS sidecar CSV optional · inference runs locally
+          MP4 preferred · GPS sidecar CSV optional
         </p>
       </header>
 

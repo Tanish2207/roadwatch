@@ -11,6 +11,7 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 
 @router.get("")
 def get_settings() -> dict:
+    hosted = settings.environment == "hosted"
     return {
         "app": {"name": "RoadWatch", "environment": settings.environment},
         "model": model_status(),
@@ -32,8 +33,12 @@ def get_settings() -> dict:
             "processed_dir": "data/processed",
         },
         "privacy": {
-            "local_inference": True,
-            "statement": "LOCAL INFERENCE · VIDEO STAYS ON THIS MACHINE",
+            "local_inference": not hosted,
+            "statement": (
+                "SERVER INFERENCE · UPLOADS ARE STORED ON THE SERVER"
+                if hosted
+                else "LOCAL INFERENCE · VIDEO STAYS ON THIS MACHINE"
+            ),
             "tile_provider": "Esri World Imagery satellite (default) or OpenStreetMap street — map viewport is revealed to the selected tile provider",
         },
     }

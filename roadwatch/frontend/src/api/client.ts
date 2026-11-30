@@ -1,4 +1,4 @@
-/** Thin fetch wrapper for the RoadWatch local API. */
+/** Thin fetch wrapper for the RoadWatch API. */
 
 export class ApiError extends Error {
   constructor(
@@ -22,7 +22,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     };
     res = await fetch(`/api${path}`, { ...init, headers });
   } catch {
-    throw new ApiError(0, "Cannot reach the RoadWatch backend. Is it running on port 8000?");
+    throw new ApiError(0, "Cannot reach the RoadWatch backend.");
   }
 
   if (!res.ok) {

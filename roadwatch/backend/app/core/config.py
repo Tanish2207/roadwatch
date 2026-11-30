@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/app/core/config.py -> parents: core(0) app(1) backend(2) roadwatch(3)
@@ -18,6 +19,8 @@ class Settings(BaseSettings):
 
     app_name: str = "RoadWatch API"
     environment: str = "local"
+    access_password: SecretStr | None = None
+    frontend_dir: Path | None = None
 
     # Paths
     data_dir: Path = REPO_ROOT / "data"

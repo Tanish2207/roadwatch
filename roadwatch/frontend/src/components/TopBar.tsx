@@ -25,11 +25,12 @@ export function TopBar({ onMenuToggle, menuOpen }: TopBarProps) {
         {menuOpen ? <X size={18} /> : <Menu size={18} />}
       </button>
 
-      {/* Local inference badge */}
-      <span className="nb-tag bg-accent-mint" title="All video processing happens on this machine">
-        <Activity size={12} />
-        LOCAL INFERENCE · VIDEO STAYS ON THIS MACHINE
-      </span>
+      {health.data && (
+        <span className="nb-tag bg-accent-mint">
+          <Activity size={12} />
+          {health.data.environment === "hosted" ? "SERVER INFERENCE" : "LOCAL INFERENCE"}
+        </span>
+      )}
 
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {/* Backend status */}

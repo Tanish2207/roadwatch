@@ -78,7 +78,7 @@ describe("HazardMap (M6)", () => {
 
     expect(await screen.findByTestId("marker-h1")).toBeInTheDocument();
     expect(screen.getByTestId("marker-h2")).toBeInTheDocument();
-    expect(screen.getByText("LOCAL DEMO DATA")).toBeInTheDocument();
+    expect(screen.getByText("PROTOTYPE DATA")).toBeInTheDocument();
     expect(await screen.findByText("2 hazard(s) match")).toBeInTheDocument();
   });
 

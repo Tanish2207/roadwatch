@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from sqlalchemy import text
 
 from app.core.config import settings
@@ -13,15 +13,22 @@ from app.ml.model_registry import model_status
 router = APIRouter(tags=["health"])
 
 
-@router.get("/health")
-def health() -> dict:
-    db_ok = True
+def database_is_ready() -> bool:
     try:
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
     except Exception:  # noqa: BLE001
-        db_ok = False
+        return False
+    return True
 
+
+def readiness() -> Response:
+    return Response(status_code=200 if database_is_ready() else 503)
+
+
+@router.get("/health")
+def health() -> dict:
+    db_ok = database_is_ready()
     model = model_status()
 
     status = "ok" if db_ok else "degraded"

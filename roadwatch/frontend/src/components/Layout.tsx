@@ -60,10 +60,6 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-
-        <div className="absolute bottom-0 left-0 right-0 border-t-[3px] border-canvas/30 p-4">
-          <span className="nb-tag bg-accent-mint text-ink">LOCAL ONLY</span>
-        </div>
       </aside>
 
       {menuOpen && (

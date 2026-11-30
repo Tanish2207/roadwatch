@@ -1,0 +1,26 @@
+services:
+  roadwatch:
+    build:
+      context: ./roadwatch
+    ports:
+      - "${ROADWATCH_PORT:-8000}:8000"
+    environment:
+      PORT: "8000"
+      ROADWATCH_ENVIRONMENT: local
+      ROADWATCH_MODELS_DIR: /weights
+      ROADWATCH_MAX_UPLOAD_MB: "${ROADWATCH_MAX_UPLOAD_MB:-100}"
+    volumes:
+      - roadwatch-data:/var/lib/roadwatch
+      - type: bind
+        source: "${ROADWATCH_MODELS_HOST_DIR:-./roadwatch/models}"
+        target: /weights
+        read_only: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=3).close()"]
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  roadwatch-data:

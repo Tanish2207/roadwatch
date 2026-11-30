@@ -487,7 +487,7 @@ export function Simulation() {
             <p className="flex items-center gap-2 border-t-[3px] border-ink bg-surface px-4 py-2 font-mono text-[10px] uppercase text-ink/70">
               <MapPin size={12} />
               Map tiles © Esri or OpenStreetMap (switch in the map corner) — tile requests reveal
-              this viewport to the selected tile provider. Playback and alerts run locally.
+              this viewport to the selected tile provider.
             </p>
           </div>
 

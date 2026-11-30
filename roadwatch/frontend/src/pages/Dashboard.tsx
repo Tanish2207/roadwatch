@@ -54,7 +54,7 @@ export function Dashboard() {
           ROADWATCH <span className="text-ink/40">/</span> Roads, observed.
         </h1>
         <p className="mt-2 max-w-2xl font-mono text-sm">
-          Local-first road-hazard detection. Dashcam footage never leaves this machine.
+          Detect road hazards in dashcam footage and map detections using GPS.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link to="/studio" className="nb-btn">
@@ -123,7 +123,7 @@ export function Dashboard() {
             <EmptyState
               icon="◆"
               title="No hazards published"
-              description="Publish detections from Detection Studio to populate the local hazard network."
+              description="Publish detections from Detection Studio to add them to the hazard map."
               action={
                 <Link to="/map" className="nb-btn nb-btn--secondary mt-1">
                   <MapPin size={16} /> View map

@@ -158,11 +158,11 @@ export function HazardMap() {
         <div>
           <h1 className="nb-page-title">Hazards in the network</h1>
           <p className="mt-1 font-mono text-sm text-ink/70">
-            Local prototype data — not a live global network.
+            Hazards published in this RoadWatch instance.
           </p>
         </div>
         <span className="nb-tag bg-accent-yellow">
-          <ShieldAlert size={12} /> LOCAL DEMO DATA
+          <ShieldAlert size={12} /> PROTOTYPE DATA
         </span>
       </header>
 
@@ -269,7 +269,7 @@ export function HazardMap() {
                 cluster
                 fitKey={idsKey}
                 className="h-full"
-                ariaLabel="Map of local hazards"
+                ariaLabel="Map of road hazards"
               />
 
               {hazards.loading && !hazards.data && (
@@ -466,7 +466,7 @@ export function HazardMap() {
             <p className="flex items-center gap-2 border-t-[3px] border-ink bg-surface px-4 py-2 font-mono text-[10px] uppercase text-ink/70">
               <MapPin size={12} />
               Map tiles © Esri or OpenStreetMap (switch in the map corner) — tile requests reveal
-              this viewport to the selected tile provider. All hazard data stays local.
+              this viewport to the selected tile provider.
             </p>
           </div>
         </div>

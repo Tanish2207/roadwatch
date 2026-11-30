@@ -57,6 +57,12 @@ points at the locally cached snapshot.
 
 Runtime inference is fully offline once weights are present.
 
+## Hosted deployment
+
+See the [deployment guide](docs/deployment.md) for a password-protected Docker
+deployment. In hosted mode, footage, GPS, and inference results are stored on
+the host. Users of the same instance share its records.
+
 ## Run
 
 ```powershell

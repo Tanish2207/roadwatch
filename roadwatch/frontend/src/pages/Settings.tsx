@@ -22,7 +22,7 @@ export function Settings() {
     <div className="flex flex-col gap-6">
       <header className="nb-card bg-accent-mint p-6 md:p-8">
         <h1 className="nb-page-title">Settings</h1>
-        <p className="mt-2 font-mono text-sm">Local model, inference defaults and privacy.</p>
+        <p className="mt-2 font-mono text-sm">Model, inference defaults and privacy.</p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -105,16 +105,16 @@ export function Settings() {
         {/* Privacy */}
         <section className="nb-card flex flex-col gap-4 p-6">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase">
-            <Lock size={18} /> Privacy & local processing
+            <Lock size={18} /> Privacy &amp; processing
           </h2>
-          <p className="nb-tag bg-accent-mint self-start">
-            {s?.privacy.statement ?? "LOCAL INFERENCE · VIDEO STAYS ON THIS MACHINE"}
-          </p>
+          {s && <p className="nb-tag bg-accent-mint self-start">{s.privacy.statement}</p>}
+          {s?.app.environment === "hosted" && (
+            <p className="font-mono text-xs leading-relaxed text-ink/70">
+              Everyone with access shares this instance’s data.
+            </p>
+          )}
           <p className="font-mono text-xs leading-relaxed text-ink/70">
-            Video, frames, GPS and inference never leave this machine. No cloud AI services are
-            used. External dependencies: map tiles — satellite (Esri) by default, switchable to
-            OpenStreetMap street view on the map. Loading a map reveals your viewport to the
-            selected tile provider ({s?.privacy.tile_provider ?? "…"}).
+            Loading a map shares its viewport with the selected tile provider, Esri or OpenStreetMap.
           </p>
           <p className="font-mono text-xs leading-relaxed text-ink/70">
             RoadWatch alerts are experimental and must not be the sole basis for driving decisions.
